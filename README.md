@@ -17,8 +17,6 @@ AI-powered sports coaching app that analyzes uploaded videos using pose detectio
 
 ## Setup
 
-Prerequisites: Python 3.11 or 3.12, Node.js 20+, and either Docker (Desktop) or a local Redis + PostgreSQL 16.
-
 ```bash
 python -m venv .venv
 source .venv/bin/activate     # Windows: .venv\Scripts\activate
@@ -26,6 +24,8 @@ pip install -r requirements.txt
 pip install pytest pytest-asyncio flake8   # dev tools for tests + lint
 cp .env.example .env          # fill in all required env vars (see .env.example)
 ```
+
+Prerequisites: Python 3.11 or 3.12, Node.js 20+, and either Docker (Desktop) or a local Redis + PostgreSQL 16.
 
 On first run the app downloads the MediaPipe pose landmarker model (~25 MB) into `models/` and caches it for subsequent runs.
 
