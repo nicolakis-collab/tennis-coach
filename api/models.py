@@ -79,7 +79,8 @@ class CoachingReportResult(BaseModel):
     stance_posture: str = ""
     shot_selection_tactics: str = ""
     top_3_priorities: List[str] = []
-    target_angles: Optional[dict] = None   # keys: right_elbow, left_elbow, right_shoulder, left_shoulder, right_knee, left_knee
+    # keys: right_elbow, left_elbow, right_shoulder, left_shoulder, right_knee, left_knee
+    target_angles: Optional[dict] = None
     session_score: int = 0
 
 

@@ -45,13 +45,13 @@ install:
 	$(PYTHON) -m venv $(VENV_DIR)
 	$(PIP) install --upgrade pip
 	$(PIP) install -r requirements.txt
-	$(PIP) install pytest pytest-asyncio
+	$(PIP) install pytest pytest-asyncio flake8
 
 install-api:
 	$(PYTHON) -m venv $(VENV_DIR)
 	$(PIP) install --upgrade pip
 	$(PIP) install -r requirements-api.txt
-	$(PIP) install pytest pytest-asyncio
+	$(PIP) install pytest pytest-asyncio flake8
 
 install-frontend:
 	cd frontend && npm install
@@ -93,8 +93,7 @@ test:
 	PYTHONPATH=. $(PYTEST) tests/ -v --tb=short
 
 lint:
-	$(FLAKE8) api/ pipeline/ utils/ config.py celery_app.py \
-	    --max-line-length=100 --ignore=E203,W503 || true
+	$(FLAKE8) .            # settings live in .flake8
 	cd frontend && npm run lint || true
 
 clean:

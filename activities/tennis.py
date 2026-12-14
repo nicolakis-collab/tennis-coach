@@ -36,6 +36,7 @@ RULES:
 # Event detection
 # ---------------------------------------------------------------------------
 
+
 def _classify_tennis_swing(event, frame_metrics: list) -> str:
     """Classify a tennis swing event as serve, forehand, or backhand."""
     idx = event.frame_index

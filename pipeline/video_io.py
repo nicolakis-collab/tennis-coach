@@ -6,7 +6,6 @@ from __future__ import annotations
 import subprocess
 import tempfile
 import os
-from pathlib import Path
 from typing import List, Tuple
 
 import cv2

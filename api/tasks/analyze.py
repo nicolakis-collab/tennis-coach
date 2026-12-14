@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import os
 import tempfile
-from typing import Dict, Optional
+from typing import Optional
 
 from celery_app import app
-from api.services import job_store, storage
+from api.services import job_store
 
 
 # ---------------------------------------------------------------------------
@@ -151,12 +151,14 @@ def run_analysis(
             per_swing_raw = job.get("per_swing_metrics", [])
             if per_swing_raw:
                 per_swing_list = [_per_swing_from_dict(d) for d in per_swing_raw]
-                n_events = len(per_swing_list)
 
                 def _swing_cb_retry(done: int, total: int) -> None:
                     pct = 75 + int((done / total) * 13)
-                    job_store.update_job(job_id, status="running", progress=pct,
-                                        message=f"Generating per-{activity_cfg.event_singular} analysis ({done}/{total} {event_plural})")
+                    job_store.update_job(
+                        job_id, status="running", progress=pct,
+                        message=(f"Generating per-{activity_cfg.event_singular} analysis "
+                                 f"({done}/{total} {event_plural})"),
+                    )
 
                 swing_coaching_list = get_per_swing_coaching(
                     per_swing_list, fps, api_key=settings.anthropic_api_key,
@@ -305,7 +307,9 @@ def run_analysis(
                 "left_shoulder": agg.left_shoulder.to_dict(),
                 "right_knee": agg.right_knee.to_dict(),
                 "left_knee": agg.left_knee.to_dict(),
-                "torso_rotation_mean": round(agg.torso_rotation_mean, 1) if agg.torso_rotation_mean is not None else None,
+                "torso_rotation_mean": (
+                    round(agg.torso_rotation_mean, 1) if agg.torso_rotation_mean is not None else None
+                ),
                 "torso_rotation_max": round(agg.torso_rotation_max, 1) if agg.torso_rotation_max is not None else None,
                 "stance_width_mean": round(agg.stance_width_mean, 3) if agg.stance_width_mean is not None else None,
                 "com_x_range": round(agg.com_x_range, 3) if agg.com_x_range is not None else None,
@@ -337,7 +341,9 @@ def run_analysis(
                     "left_shoulder": p.left_shoulder.to_dict(),
                     "right_knee": p.right_knee.to_dict(),
                     "left_knee": p.left_knee.to_dict(),
-                    "torso_rotation_mean": round(p.torso_rotation_mean, 1) if p.torso_rotation_mean is not None else None,
+                    "torso_rotation_mean": (
+                        round(p.torso_rotation_mean, 1) if p.torso_rotation_mean is not None else None
+                    ),
                     "torso_rotation_max": round(p.torso_rotation_max, 1) if p.torso_rotation_max is not None else None,
                     "stance_width_mean": round(p.stance_width_mean, 3) if p.stance_width_mean is not None else None,
                     "com_x_range": round(p.com_x_range, 3) if p.com_x_range is not None else None,
@@ -384,8 +390,10 @@ def run_analysis(
 
             def _swing_cb(done: int, total: int) -> None:
                 pct = 75 + int((done / total) * 13)
-                job_store.update_job(job_id, status="running", progress=pct,
-                                     message=f"Generating per-{event_singular} analysis ({done}/{total} {event_plural})")
+                job_store.update_job(
+                    job_id, status="running", progress=pct,
+                    message=f"Generating per-{event_singular} analysis ({done}/{total} {event_plural})",
+                )
 
             swing_coaching_list = get_per_swing_coaching(
                 per_swing_list, fps, api_key=settings.anthropic_api_key,

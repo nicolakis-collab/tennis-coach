@@ -18,8 +18,6 @@ from api.models import (
     MetricDelta,
     MetricsResult,
     ProgressDataPoint,
-    SessionListResponse,
-    SessionSummary,
     SwingEventResult,
 )
 
@@ -156,7 +154,7 @@ class TestJobResultResponse:
             status="completed",
             coaching_report=CoachingReportResult(),
             metrics=_make_metrics(),
-            annotated_video_url="https://s3.example.com/out.mp4",
+            frame_data=[],
             input_video_url="https://s3.example.com/in.mp4",
             fps=30.0,
             total_source_frames=300,

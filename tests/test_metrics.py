@@ -4,7 +4,6 @@ Unit tests for pipeline/metrics.py — aggregation logic.
 LandmarkResult is a plain dataclass; it can be instantiated without
 loading the MediaPipe model (that only happens inside PoseDetector).
 """
-import pytest
 
 from pipeline.metrics import (
     AggregatedMetrics,

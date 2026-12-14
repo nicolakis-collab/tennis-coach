@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.spatial.transform import Rotation
-from typing import Sequence, Union
 
 # ---------------------------------------------------------------------------
 # MediaPipe landmark indices
@@ -92,6 +91,7 @@ _BONE_CHAIN = [
 # ---------------------------------------------------------------------------
 # Internal helpers
 # ---------------------------------------------------------------------------
+
 
 def _normalize(v: np.ndarray) -> np.ndarray:
     """Return unit vector; returns zeros if the input has near-zero length."""

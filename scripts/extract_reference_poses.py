@@ -42,7 +42,7 @@ _PROJECT_DIR = os.path.dirname(_SCRIPT_DIR)
 if _PROJECT_DIR not in sys.path:
     sys.path.insert(0, _PROJECT_DIR)
 
-from utils.pose_to_vrm import landmarks_to_vrm_pose, compute_global_alignment, IDX  # noqa: E402
+from utils.pose_to_vrm import landmarks_to_vrm_pose, compute_global_alignment  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # MediaPipe model management (mirrors pipeline/pose_detector.py)
