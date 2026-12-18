@@ -1,0 +1,14 @@
+[flake8]
+max-line-length = 120
+exclude = .venv,frontend,models,__pycache__
+# E203/W503: black-compatible. E221/E222/E241/E272: the codebase deliberately
+# column-aligns assignments, dict literals and tables.
+extend-ignore = E203,W503,E221,E222,E241,E272
+# Claude prompt templates are long natural-language strings.
+per-file-ignores =
+    pipeline/coach.py:E501
+    pipeline/compare_coach.py:E501
+    activities/*.py:E501
+# Column-aligned keyword arguments and vectors.
+    pipeline/metrics.py:E251,E211
+    utils/pose_to_vrm.py:E201

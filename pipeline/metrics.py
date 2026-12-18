@@ -115,6 +115,7 @@ def compute_frame_metrics(
         shoulder_vec = np.array(rs) - np.array(ls)
         hip_vec = np.array(rh) - np.array(lh)
         # Angle between vectors
+
         def _vec_angle(v1: np.ndarray, v2: np.ndarray) -> float:
             n1, n2 = np.linalg.norm(v1), np.linalg.norm(v2)
             if n1 == 0 or n2 == 0:

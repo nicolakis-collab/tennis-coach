@@ -21,10 +21,17 @@ AI-powered sports coaching app that analyzes uploaded videos using pose detectio
 python -m venv .venv
 source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+pip install pytest pytest-asyncio flake8   # dev tools for tests + lint
 cp .env.example .env          # fill in all required env vars (see .env.example)
 ```
 
+Prerequisites: Python 3.11 or 3.12, Node.js 20+, and either Docker (Desktop) or a local Redis + PostgreSQL 16.
+
 On first run the app downloads the MediaPipe pose landmarker model (~25 MB) into `models/` and caches it for subsequent runs.
+
+**Environment variables.** The API refuses to start unless `ANTHROPIC_API_KEY`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` are set. The placeholder values from `.env.example` are enough to boot the API and browse the UI; uploading and analyzing a video needs real Anthropic and Cloudflare R2 credentials, and signing in needs a real Google OAuth client (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, with `http://localhost:8000/auth/callback` as an authorized redirect URI). Generate `JWT_SECRET` with `openssl rand -hex 32` (or `python -c "import secrets; print(secrets.token_hex(32))"`).
+
+**Linux only:** recent MediaPipe wheels load `libEGL.so.1` at runtime. On Debian/Ubuntu install it with `sudo apt-get install libegl1 libgles2` (the worker Docker image already includes it). Without it the worker fails with `OSError: libEGL.so.1: cannot open shared object file`.
 
 ## Running the Next.js frontend (local dev)
 
@@ -45,14 +52,14 @@ Open http://localhost:3000. The frontend requires the FastAPI backend running (s
 6. Toggle **Ghost** to show/hide a dashed reference skeleton; toggle **Labels** to show/hide angle delta annotations
 7. Click **+ Reference** to upload a short reference clip — its average pose is extracted and shown as the ghost skeleton on the diff canvas
 8. Expand **Raw Metrics** for joint angle stats
-6. Switch to **History** to browse all past sessions (expandable coaching + metrics per session)
-7. Switch to **Compare** to select two sessions and get AI-generated delta coaching with metric changes
-8. Switch to **Progress** to see SVG sparkline charts for each metric across up to 30 sessions
-9. Switch to **Learn** to browse sport-specific lessons — choose a sport, a module, a grip/equipment variant, then work through lessons; each lesson has SVG diagrams and coaching text; mark lessons complete to track your progress
+9. Switch to **History** to browse all past sessions (expandable coaching + metrics per session)
+10. Switch to **Compare** to select two sessions and get AI-generated delta coaching with metric changes
+11. Switch to **Progress** to see SVG sparkline charts for each metric across up to 30 sessions
+12. Switch to **Learn** to browse sport-specific lessons — choose a sport, a module, a grip/equipment variant, then work through lessons; each lesson has SVG diagrams and coaching text; mark lessons complete to track your progress
 
 ## Makefile
 
-A `Makefile` is provided for common development tasks:
+A `Makefile` is provided for common development tasks. It assumes a Unix shell and `.venv/bin/`; on Windows, run the equivalent commands from this README directly (for example `.venv\Scripts\pytest tests/`), or use Git Bash / WSL with `make`.
 
 ```bash
 make help            # list all targets
@@ -76,7 +83,7 @@ make docker-logs
 
 # Quality
 make test            # run pytest (68 tests)
-make lint            # flake8 + eslint
+make lint            # flake8 (config in .flake8) + eslint
 make clean
 ```
 
@@ -92,6 +99,13 @@ PYTHONPATH=. .venv/bin/pytest tests/ -v
 
 No external services (Redis, S3, Postgres) are required to run the test suite.
 
+Lint and frontend checks:
+
+```bash
+flake8                                  # reads .flake8; should report nothing
+cd frontend && npm run lint && npm run build
+```
+
 ## Running with Docker
 
 The project ships with separate Dockerfiles for each service and a `docker-compose.yml` that orchestrates everything.
@@ -100,6 +114,10 @@ The project ships with separate Dockerfiles for each service and a `docker-compo
 cp .env.example .env   # fill in ANTHROPIC_API_KEY, Cloudflare R2 credentials, etc.
 docker compose up --build
 ```
+
+On Windows and macOS, open Docker Desktop first and wait until it reports that the engine is running; `docker compose` fails with a "cannot connect to the Docker daemon" / pipe error otherwise. The Postgres container applies `db_schema.sql` automatically on first start (to re-run it, `docker compose down -v` to drop the volume).
+
+> **Port note:** the Compose Postgres is published on host port **5433** (to avoid clashing with a locally installed Postgres). If you run the API or worker outside Docker against the Compose database, set `DATABASE_URL=postgresql://postgres:postgres@localhost:5433/courtcoach` in `.env`. Inside Compose the services use `postgres:5432` and need no change.
 
 | Service | URL |
 |---------|-----|
@@ -127,11 +145,14 @@ The API backend supports React web and React Native mobile clients.
 # One-time: create the database schema
 psql -U postgres -d courtcoach -f db_schema.sql
 
-# Terminal 1 — Redis
+# Terminal 1 — Redis (or just Redis + Postgres from Compose:
+#   docker compose up -d redis postgres   → Postgres on localhost:5433, see port note above)
 redis-server
 
 # Terminal 2 — Celery worker (heavy video processing)
 celery -A celery_app worker --loglevel=info --concurrency=2
+# Windows: Celery's default prefork pool is not supported, use
+#   celery -A celery_app worker --loglevel=info --pool=solo
 
 # Terminal 3 — FastAPI server
 uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload

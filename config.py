@@ -2,6 +2,7 @@
 Constants, landmark indices, and configuration for the CourtCoach pipeline.
 """
 
+
 # MediaPipe Pose landmark indices
 class Landmarks:
     NOSE = 0
@@ -53,7 +54,7 @@ MIN_SWING_INTERVAL = 10
 # Annotation colors (BGR)
 SKELETON_COLOR = (0, 255, 0)       # green
 JOINT_COLOR = (0, 200, 255)        # yellow-orange
-ANGLE_TEXT_COLOR = (255, 255, 255) # white
+ANGLE_TEXT_COLOR = (255, 255, 255)  # white
 WRIST_TRAIL_COLOR = (0, 100, 255)  # orange-red
 WARNING_COLOR = (0, 0, 255)        # red
 

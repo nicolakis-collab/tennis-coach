@@ -380,7 +380,7 @@ def _process_reference(video_bytes: bytes) -> ReferencePoseResult:
         avg_landmarks=avg_lm,
         right_elbow=safe_angle(12, 14, 16),   # shoulder-elbow-wrist
         left_elbow=safe_angle(11, 13, 15),
-        right_shoulder=safe_angle(14, 12, 24), # elbow-shoulder-hip
+        right_shoulder=safe_angle(14, 12, 24),  # elbow-shoulder-hip
         left_shoulder=safe_angle(13, 11, 23),
         right_knee=safe_angle(24, 26, 28),     # hip-knee-ankle
         left_knee=safe_angle(23, 25, 27),

@@ -2,7 +2,6 @@
 Unit tests for utils/math_helpers.py — pure math, no external service deps.
 """
 import math
-import pytest
 from utils.math_helpers import (
     angle_between_three_points,
     euclidean_distance,
