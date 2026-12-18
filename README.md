@@ -17,6 +17,8 @@ AI-powered sports coaching app that analyzes uploaded videos using pose detectio
 
 ## Setup
 
+> **On Windows?** See [docs/windows-setup.md](docs/windows-setup.md) for Docker Desktop + WSL 2, a Python 3.12 venv, and PowerShell equivalents of the Makefile targets.
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate     # Windows: .venv\Scripts\activate
